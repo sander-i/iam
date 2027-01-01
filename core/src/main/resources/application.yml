@@ -1,0 +1,267 @@
+debug: false
+logging:
+  level:
+    root: INFO
+    # MyBatis-Plus SQL 日志：打印实际执行的 SQL 及参数
+    com.baomidou.mybatisplus: DEBUG
+    io.gitee.sandero.iam.infrastructure.repository: DEBUG
+    # 展示租户拦截器等插件处理的 SQL（拦截器前后的 SQL 变化）
+    org.apache.ibatis: DEBUG
+    java.sql: DEBUG
+
+spring:
+  # i18n 资源位于 common 模块的 i18n/ 目录，必须显式指定 basename，否则默认查找根目录 messages 会落空
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/iam?characterEncoding=UTF-8&useSSL=false&useUnicode=true&serverTimezone=UTC
+    username: root
+    password: ${DB_PASSWORD:}
+
+  # RabbitMQ（§9.4 事件流：登录/登出/心跳事件聚合）
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    virtual-host: /
+    # 发布确认 + 返回，保证事件不丢
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    listener:
+      simple:
+        # 手动/自动确认：自动 ack（聚合幂等，重复可容忍）
+        acknowledge-mode: auto
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000ms
+          multiplier: 2
+
+  # Redis（权限缓存/会话层/在线峰值/限流/登录失败锁定）
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      timeout: 3000ms
+
+
+
+io:
+  gitee:
+    sandero:
+      iam:
+        longNumber:
+          enabled: true
+
+# 平台授权接口（供 SSO 服务端调用）内部令牌，与 SSO 服务端配置保持一致
+iam:
+  platform-auth:
+    internal-token: change-me-internal-token
+  # 内部运营 Dashboard 接口（供 sso-ui 首页调用）内部令牌
+  dashboard:
+    internal-token: change-me-internal-token
+    # 平台导航：允许跳转的域名后缀（逗号分隔），空 = 不过滤（保持改造前行为）。
+    # 设置后，跨域的入口不再返回 entryUrl，SSO 首页对应平台显示「未接入」。
+    # 例：internal,localhost
+    nav:
+      allowed-domains: ${NAV_ALLOWED_DOMAINS:}
+  # 管理端（iam-ui）访问控制：非管理账号直接拒绝访问
+  admin:
+    # 拦截开关（关闭后任何人都可访问管理接口，仅建议本地调试使用）
+    enabled: true
+    # 管理账号白名单（账号名，逗号分隔）
+    accounts: admin
+    # 管理角色编码（逗号分隔），命中其一即视为管理账号
+    role-codes: SUPER_ADMIN
+
+# SSO 服务配置
+sso:
+  # SSO 服务端直连地址（服务端接口调用）。
+  # 注意：与 sso.client.server-url 同源，但保留该键供 Feign 客户端（sso-api）使用。
+  url: ${SSO_URL:http://localhost:8443}
+  # sso-client OAuth2 接入配置（client-id/client-secret 在 SSO 注册应用后获取）
+  client:
+    enabled: true
+    # SSO 服务端直连地址（token 校验 / userinfo / jwks；JVM 侧调用）
+    server-url: ${SSO_URL:http://localhost:8443}
+    # OIDC issuer：必须与 SSO 的 sso.oauth.issuer 完全一致，否则回调校验 id_token 一律失败。
+    # 取 SSO 的对外公开域名（环境规范见运维操作手册），由平台注入 SSO_CLIENT_ISSUER。
+    issuer: ${SSO_CLIENT_ISSUER:https://sso.example.com}
+    # SSO 对外公开地址（浏览器可见，用于登出跳转）。默认留空 = 回退 server-url。
+    # 注意：该变量同时作为 authorize-public-url 的前缀，历史部署里取值已含 /sso。
+    public-url: ${SSO_PUBLIC_URL:}
+    # 授权地址公网入口（经 sso-ui 代理，与 sso-ui 登录页同源）
+    authorize-public-url: ${SSO_PUBLIC_URL:https://sso.example.com/sso}/oauth/authorize
+    # 注册应用后替换
+    client-id: ${IAM_SSO_CLIENT_ID:}
+    client-secret: ${IAM_SSO_CLIENT_SECRET:}
+    # AM 对外地址取 iam-ui 的域名（后端不单独暴露域名）
+    redirect-uri: ${IAM_PUBLIC_URL:https://iam.example.com}/iam/sso/callback
+    scope: openid profile offline_access
+    post-logout-redirect-uri: ${IAM_PUBLIC_URL:https://iam.example.com}/iam/sso/login?redirect=/
+    provision-mode: jit
+    # 启用 SDK 的 kisso 会话接管：登录成功签发 AM 自有 kisso 令牌
+    kisso-session:
+      enabled: true
+    # JIT 建号：SSO 账号在 AM 无映射时自动创建 account + user + GUEST 角色
+    jdbc-provision:
+      key-column: id
+      query-sql: >-
+        SELECT u.id AS user_id, a.id AS account_id
+        FROM iam_account a
+        JOIN iam_user u ON a.user_id = u.id AND u.deleted = 0
+        WHERE a.account_name = :account AND a.platform_id = 1 AND a.delete_time IS NULL
+      insert-sqls:
+        - >-
+          INSERT INTO iam_user (user_no, real_name, status, deleted)
+          SELECT :account, :name, 1, 0
+          WHERE NOT EXISTS (SELECT 1 FROM iam_user u WHERE u.user_no = :account)
+        - >-
+          INSERT INTO iam_account (user_id, platform_id, account_name, status)
+          SELECT u.id, 1, :account, 1
+          FROM iam_user u
+          WHERE u.user_no = :account AND u.deleted = 0
+            AND NOT EXISTS (SELECT 1 FROM iam_account a WHERE a.account_name = :account AND a.platform_id = 1 AND a.delete_time IS NULL)
+        - >-
+          INSERT INTO iam_platform_user (platform_id, user_id, status, empower)
+          SELECT 1, u.id, 1, 1
+          FROM iam_user u
+          WHERE u.user_no = :account AND u.deleted = 0
+            AND NOT EXISTS (SELECT 1 FROM iam_platform_user p WHERE p.platform_id = 1 AND p.user_id = u.id AND p.delete_time IS NULL)
+        - >-
+          INSERT INTO iam_user_role (platform_id, user_id, role_id)
+          SELECT 1, u.id, 2
+          FROM iam_user u
+          WHERE u.user_no = :account AND u.deleted = 0
+            AND NOT EXISTS (SELECT 1 FROM iam_user_role r WHERE r.platform_id = 1 AND r.user_id = u.id AND r.role_id = 2 AND r.delete_time IS NULL)
+
+management:
+  endpoint:
+    web:
+      exposure:
+        include: '*'
+
+# 谷歌 Google - MyBatis
+mybatis:
+  #  config-location: classpath:sqlMapConfig.xml
+  # 指定mybatis的实体目录
+  type-aliases-package: io.gitee.sandero.iam
+  #mybatis mapper配置扫描
+  mapper-locations: classpath*:mappers/*.xml,classpath*:search/*.xml
+
+# MyBatis-Plus：枚举按 @EnumValue 标注的字段（code）与 DB tinyint 列互转
+mybatis-plus:
+  configuration:
+    default-enum-type-handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler
+  type-enums-package: io.gitee.sandero.iam.common.enums
+
+# 爱组搭 AiZuDa - 单点登录SSO
+kisso:
+  default-api:
+    enabled: false
+  config:
+    # 编码格式
+    encoding: UTF-8
+    # 签名密钥（用于对称算法）；生产必须用环境变量覆盖
+    sign-key: ${KISSO_SIGN_KEY:change-me-sign-key}
+    # 签名算法 HS512
+    sign-algorithm: RS512
+    # RSA 私钥存储路径（开启 RSA 算法有效）
+    rsa-jks-store: /kisso/security/rsa/rsaKey.jks
+    # RSA 公钥存储路径（开启 RSA 算法有效）
+    rsa-cert-store: /kisso/security/rsa/rsaPublic.cert
+    # RSA 密钥 Alias（开启 RSA 算法有效）
+    rsa-alias: ${KISSO_RSA_ALIAS:}
+    # RSA 密钥 keypass（开启 RSA 算法有效）
+    rsa-keypass: ${KISSO_RSA_KEYPASS:}
+    # RSA 密钥 storepass（开启 RSA 算法有效）
+    rsa-storepass: ${KISSO_RSA_STOREPASS:}
+    # 访问票据名（访问票据在 Header 中默认名称）
+    access-token-name: iamToken
+    # cookie 名称（无状态 cookie 模式有效）
+    cookie-name: sso
+    # 不设置 cookie-domain：多入口部署（域名 + IP）时浏览器按当前访问域名处理，
+    # 写死域名会让 IP 入口的登录响应被浏览器丢弃，业务接口持续 401
+    # （kisso 3.9.1 绑定空值会产出 domain=; 无效属性，故整体省略该键）
+    # cookie 路径（无状态 cookie 模式有效）
+    cookie-path: "/"
+    # cookie 是否设置安全。注意：kisso 3.9.1 的 SSOConfig 未实现 cookieSecure，
+    # 该键对 kisso 写的 sso cookie 不生效，保留仅为对齐既有配置。
+    cookie-secure: ${COOKIE_SECURE:false}
+    # cookie 是否为只读状态，设置 js 无法获取、预防脚本攻击（无状态 cookie 模式有效）
+    cookie-http-only: true
+    # cookie 有效期 -1 关闭浏览器失效（无状态 cookie 模式有效）
+    cookie-max-age: 86400
+    # cookie的SameSite属性用来限制第三方Cookie，从而减少安全风险(防止CSRF) 支持三种模式：
+    # Strict 仅允许一方请求携带Cookie，即浏览器将只发送相同站点请求的Cookie，即当前网页URL与请求目标URL完全一致，浏览器默认该模式。
+    # Lax 允许部分第三方请求携带Cookie、
+    # None 无论是否跨站都会发送Cookie（无状态 cookie 模式有效）
+    # 注意:HTTP环境下不能使用None，必须使用Lax或Strict
+    cookie-same-site: Strict
+    # 是否验证 token 设置时浏览器信息
+    cookie-browser: false
+    # 是否验证 token 设置时ip信息
+    cookie-check-ip: false
+    # 登录地址（设置后拦截器自动跳转）
+    # login-url:
+    # 退出地址（设置后拦截器自动跳转）
+    # logout-url:
+    # 登录成功回调地址（设置后拦截器自动跳转）
+    param-return-url: recover
+    # 缓存有效期设置
+    cache-expires: 86400
+    # 访问票据
+    # sso-token:
+    # 权限认证
+    permission-uri: false
+    # 插件列表
+    # pluginList:
+    # SSO 缓存
+    # cache:
+    # SSO 权限授权
+    # authorization:
+
+#-----------------------------------encrypt-??-----------------------------------#
+tools:
+  encrypt:
+    asymmetric:
+      rsa:
+        enabled: true
+        public-key: "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDg+EI8egIBnZI3VqF3rG3bIbGpuA4JQtdXJ3/nYHAtjf07GF3WTyVZwOegqeIG5+ISslGuLe/i9B398x8WymzXCWg0HanqVdL52/tw+hKgOXoEKp8xb1NpmAeLO5l9TO4nYvZDNtKSm5HmSQzrtMjKiRmo/xPK+/2lulzL0LPIvwIDAQAB"
+        private-key: "${TOOLS_RSA_PRIVATE_KEY:}"
+        group-enabled: true
+        group:
+          - name: phone
+            public-key: "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDg+EI8egIBnZI3VqF3rG3bIbGpuA4JQtdXJ3/nYHAtjf07GF3WTyVZwOegqeIG5+ISslGuLe/i9B398x8WymzXCWg0HanqVdL52/tw+hKgOXoEKp8xb1NpmAeLO5l9TO4nYvZDNtKSm5HmSQzrtMjKiRmo/xPK+/2lulzL0LPIvwIDAQAB"
+            private-key: "${TOOLS_RSA_PRIVATE_KEY:}"
+          - name: email
+            public-key: "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDg+EI8egIBnZI3VqF3rG3bIbGpuA4JQtdXJ3/nYHAtjf07GF3WTyVZwOegqeIG5+ISslGuLe/i9B398x8WymzXCWg0HanqVdL52/tw+hKgOXoEKp8xb1NpmAeLO5l9TO4nYvZDNtKSm5HmSQzrtMjKiRmo/xPK+/2lulzL0LPIvwIDAQAB"
+            private-key: "${TOOLS_RSA_PRIVATE_KEY:}"
+    symmetrical:
+      aes:
+        enabled: true
+        secret-key: "${TOOLS_SYMMETRICAL_SECRET_KEY:}"
+        group-enabled: true
+        group:
+          - name: pwd
+            secret-key: "${TOOLS_SYMMETRICAL_SECRET_KEY:}"
+          - name: id-card
+            secret-key: "${TOOLS_SYMMETRICAL_SECRET_KEY:}"
+      des:
+        enabled: true
+        secret-key: "${TOOLS_SYMMETRICAL_SECRET_KEY:}"
+        group-enabled: true
+        group:
+          - name: pwd
+            secret-key: "${TOOLS_SYMMETRICAL_SECRET_KEY:}"
+          - name: id-card
+            secret-key: "${TOOLS_SYMMETRICAL_SECRET_KEY:}"

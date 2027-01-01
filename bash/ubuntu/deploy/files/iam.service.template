@@ -1,0 +1,43 @@
+# iam.service.template
+[Unit]
+Description=IAM Authentication Service ({{SERVICE_NAME}})
+After=network.target
+Requires=network.target
+
+[Service]
+# 加载统一配置
+EnvironmentFile=/etc/iam/iam.conf
+ProtectHome=false
+ReadWritePaths={{APP_DIR}} {{LOG_DIR}}
+
+# 运行时配置
+Type=simple
+User=root
+# User=iamapp  # 直接使用固定用户名
+Group=root
+# Group=iamapp
+WorkingDirectory={{APP_DIR}}
+PermissionsStartOnly=true
+ExecStartPre=/bin/mkdir -p /root/nacos/config
+ExecStartPre=/bin/chown root:root /root/nacos/config
+ExecStart={{JAVA_HOME}}/bin/java $JVM_OPTS -jar {{APP_DIR}}/iam-server.jar  # 使用绝对路径
+ExecStop=/bin/kill -s TERM $MAINPID
+TimeoutStartSec=3000
+
+# 日志与安全配置
+# StandardOutput=append:{{LOG_DIR}}/iam.log  # 固定日志路径
+# StandardError=append:{{LOG_DIR}}/iam.log
+StandardOutput=journal
+StandardError=journal
+LimitNOFILE=65536
+Restart=on-failure
+RestartSec=30s
+ProtectSystem=strict
+RuntimeDirectory=iam
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectControlGroups=yes
+RestrictRealtime=yes
+
+[Install]
+WantedBy=multi-user.target

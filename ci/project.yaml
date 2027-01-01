@@ -1,0 +1,51 @@
+spec_version: 1
+app: iam
+type: java
+port: 6577
+health: /iam/healthz
+context_path: /iam
+profiles:
+  pre: pre
+  stable: stable
+  prod: pro
+side_effects: []
+resources:
+  memory: 1Gi
+  cpu: "1.0"
+env:
+  - name: SPRING_PROFILES_ACTIVE
+    required: true
+  - name: SERVER_PORT
+    required: true
+  - name: SPRING_DATASOURCE_URL
+    required: true
+  - name: SPRING_DATASOURCE_USERNAME
+    required: true
+  - name: SPRING_DATASOURCE_PASSWORD
+    required: true
+  - name: NACOS_SERVER_ADDR
+    required: false
+  - name: NACOS_NAMESPACE
+    required: false
+  - name: IAM_PUBLIC_URL
+    required: true
+  - name: SSO_URL
+    required: true
+  - name: SSO_PUBLIC_URL
+    required: true
+  - name: SSO_CLIENT_ISSUER
+    required: true
+  - name: IAM_SSO_CLIENT_ID
+    required: true
+  - name: IAM_SSO_CLIENT_SECRET
+    required: true
+  - name: NACOS_CONFIG_ENABLED
+    required: false
+  - name: NACOS_USERNAME
+    required: false
+  - name: NACOS_PASSWORD
+    required: false
+  - name: NACOS_GROUP
+    required: false
+  - name: NACOS_DISCOVERY_ENABLED
+    required: false

@@ -1,0 +1,86 @@
+HELP.md
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+# 本地运行时文件
+.omc/
+*.log
+*.old
+*.pid
+*.cookies
+_tail.jsonl
+.mcp.json.bak-*
+.buildlogs/
+sso-server/run/backup-*/
+
+# 本机工具产物（代码索引 / 评审日志），不入库
+.codegraph/
+.ocr-scan*.txt
+
+# 私域 CA 证书（构建期以 docker secret 挂载，不入库）
+ci/ca.crt
+
+# 本地开发配置（含本机 PATH / 凭据，不入库）
+.mcp.json
+.claude/
+
+# 本地 git 备份（重写前快照）
+.git-backup-*.bundle
+
+# 本地代理工作目录（含本机路径与环境信息，不入库）
+.superpowers/
+.codegraph/
+
+# 安全审计报告（本地生成，不入库）
+.security-audit/
+
+# 运行日志与归档（含真实口令/内网地址，禁止入库）
+logs/
+*.json.gz
+
+# 本地生成的演示/生产密钥，不入库（生成方式见 resources/kisso/security/rsaKey.txt）
+**/kisso/security/rsa/*.jks
+**/kisso/security/rsa/*.cert
+
+# 本地工具状态目录
+superpowers/
+docs/superpowers/
+
+# 本地环境文件（模板见 .env.example），不入库
+.env
+.env.*
+!.env.example
+
+# 系统文件
+.DS_Store
+Thumbs.db

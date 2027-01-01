@@ -1,0 +1,27 @@
+// RSA 密钥说明
+//
+// 本仓库**不包含任何私钥**。rsaKey.jks / rsaPublic.cert 已从版本库移除并在 .gitignore 中忽略，
+// 首次运行前必须自行生成并放到本目录（core/src/main/resources/kisso/security/rsa/）：
+//     rsaKey.jks      私钥库（RS512 签名用）
+//     rsaPublic.cert  与私钥配对的公钥证书
+// 未生成时应用启动会因找不到密钥库而失败——这是有意的失败关闭设计。
+//
+// 生成（把 <storepass>/<keypass> 换成你自己的强口令，不要沿用 changeit）：
+// $ cd core/src/main/resources/kisso/security/rsa
+// $ keytool -genkeypair -alias sso -keyalg RSA -keysize 2048 -validity 3650 \
+//     -dname "CN=<your-service-name>" -keypass <keypass> \
+//     -keystore rsaKey.jks -storepass <storepass> -storetype JKS
+// $ keytool -export -alias sso -file rsaPublic.cert -keystore rsaKey.jks -storepass <storepass>
+//
+// 生产环境不要用上面的方式落盘：改为在部署机生成密钥库，通过环境变量指向上面的口令，
+// 并用镜像构建/挂载把它放到 classpath 的 kisso/security/rsa/ 下。
+//
+// 对应配置项（application.yml）：
+//   kisso.config.rsa-jks-store   私钥文件（classpath 路径）
+//   kisso.config.rsa-cert-store  公钥证书（classpath 路径）
+//   kisso.config.sign-algorithm  固定 RS512
+//   kisso.config.rsa-alias       密钥别名，默认 sso，可用 KISSO_RSA_ALIAS 覆盖
+//   kisso.config.rsa-keypass     私钥口令，默认 changeit，必须用 KISSO_RSA_KEYPASS 覆盖
+//   kisso.config.rsa-storepass   密钥库口令，默认 changeit，必须用 KISSO_RSA_STOREPASS 覆盖
+//
+// 轮换方式：生成新密钥库替换旧文件并同步更新口令，重启后所有旧令牌自动失效。

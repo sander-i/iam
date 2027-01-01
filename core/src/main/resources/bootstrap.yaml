@@ -1,0 +1,190 @@
+server:
+  port: ${AM_SERVER_PORT:6577}
+  servlet:
+    context-path: /${spring.application.name}
+  # 反代（nginx）在请求头里带 X-Forwarded-Proto 时据此识别 http/https
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:native}
+  # HTTPS 总开关：true 时后端自身监听 HTTPS，需同时提供 keystore 环境变量
+  ssl:
+    enabled: ${SERVER_SSL_ENABLED:false}
+    key-store: ${SERVER_SSL_KEY_STORE:}
+    key-store-password: ${SERVER_SSL_KEY_STORE_PASSWORD:}
+    key-store-type: ${SERVER_SSL_KEY_STORE_TYPE:PKCS12}
+    key-alias: ${SERVER_SSL_KEY_ALIAS:}
+    # 未单独提供时跟随 keystore 口令（PKCS12 常见同口令）
+    key-password: ${SERVER_SSL_KEY_PASSWORD:${SERVER_SSL_KEY_STORE_PASSWORD:}}
+
+# Nacos和OpenFeign降级开关配置
+# 通过环境变量控制是否启用Nacos配置中心和OpenFeign功能
+management:
+  health:
+    nacos:
+      # 与配置中心开关保持一致，未启用时健康检查不报红
+      enabled: ${NACOS_CONFIG_ENABLED:true}
+
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  profiles:
+    active: ${ENV:sit}
+  application:
+    name: iam
+  config:
+    # 引导模式由 NacosPropertySourceLocator 加载；ConfigData 路径也会处理本行（两条路径可能重复加载同一 dataId），保留以便两种模式都能工作。
+    import:
+      - optional:nacos:${spring.application.name}.yml?refresh=true
+  cloud:
+    nacos:
+      config:
+        # 必须为 true，否则 NacosConfigBootstrapConfiguration 不注册 PropertySourceLocator
+        enabled: ${NACOS_CONFIG_ENABLED:false}
+        prefix: ${spring.application.name}
+        # 与 Nacos 实际 dataId（iam.yml）一致；默认 properties 会去找 iam.properties
+        file-extension: yml
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        username: ${NACOS_USERNAME:}
+        password: ${NACOS_PASSWORD:}
+        refresh-enabled: true
+        max-retry: 5
+        config-long-poll-timeout: 60000
+        config-retry-time: 2000
+        timeout: 3000
+      discovery:
+        enabled: ${NACOS_DISCOVERY_ENABLED:false}
+
+# OpenFeign配置 - 与Nacos降级开关同步
+feign:
+  httpclient:
+    enabled: ${NACOS_ENABLED:true}  # 当Nacos禁用时也禁用HTTP客户端
+  client:
+    config:
+      default:
+        connectTimeout: 5000
+        readTimeout: 10000
+  circuitbreaker:
+    enabled: ${NACOS_ENABLED:true}  # 熔断器与Nacos启用状态保持一致
+  autoconfiguration:
+    enabled: ${NACOS_ENABLED:true}  # 自动配置与Nacos启用状态保持一致
+
+---
+# 开发环境配置（本地不连 Nacos）
+spring:
+  config:
+    activate:
+      on-profile: dev
+  cloud:
+    nacos:
+      config:
+        enabled: ${NACOS_CONFIG_ENABLED:false}
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        username: ${NACOS_USERNAME:}
+        password: ${NACOS_PASSWORD:}
+      discovery:
+        enabled: ${NACOS_DISCOVERY_ENABLED:false}
+management:
+  health:
+    nacos:
+      enabled: ${NACOS_CONFIG_ENABLED:false}
+
+---
+# 测试环境配置
+spring:
+  config:
+    activate:
+      on-profile: sit
+  cloud:
+    nacos:
+      common-config: &common-config
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        username: ${NACOS_USERNAME:}
+        password: ${NACOS_PASSWORD:}
+      config:
+        <<: *common-config
+        enabled: ${NACOS_CONFIG_ENABLED:true}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+      discovery:
+        <<: *common-config
+
+---
+# UAT 环境配置
+spring:
+  config:
+    activate:
+      on-profile: uat
+  cloud:
+    nacos:
+      common-config: &common-config
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        username: ${NACOS_USERNAME:}
+        password: ${NACOS_PASSWORD:}
+      config:
+        <<: *common-config
+        enabled: ${NACOS_CONFIG_ENABLED:true}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+      discovery:
+        <<: *common-config
+
+---
+# 预生产环境配置
+spring:
+  config:
+    activate:
+      on-profile: pre
+  cloud:
+    nacos:
+      common-config: &common-config
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        username: ${NACOS_USERNAME:}
+        password: ${NACOS_PASSWORD:}
+      config:
+        <<: *common-config
+        enabled: ${NACOS_CONFIG_ENABLED:true}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+      discovery:
+        <<: *common-config
+
+---
+# Stable 环境配置
+spring:
+  config:
+    activate:
+      on-profile: stable
+  cloud:
+    nacos:
+      common-config: &common-config
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        username: ${NACOS_USERNAME:}
+        password: ${NACOS_PASSWORD:}
+      config:
+        <<: *common-config
+        enabled: ${NACOS_CONFIG_ENABLED:true}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+      discovery:
+        <<: *common-config
+
+---
+# 生产环境配置
+spring:
+  config:
+    activate:
+      on-profile: pro
+  cloud:
+    nacos:
+      common-config: &common-config
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        username: ${NACOS_USERNAME:}
+        password: ${NACOS_PASSWORD:}
+      config:
+        <<: *common-config
+        enabled: ${NACOS_CONFIG_ENABLED:true}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+      discovery:
+        <<: *common-config

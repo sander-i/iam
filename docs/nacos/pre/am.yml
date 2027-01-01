@@ -1,0 +1,24 @@
+# am 预生产环境配置（Nacos 命名空间 pre，dataId iam.yml）
+# 优先级：命令行参数 > 环境变量 > 本配置 > jar 内 application.yml
+# 注意：spring.cloud.config.* 只能由远端配置生效（PropertySourceBootstrapConfiguration
+# 只从远端属性源绑定这三个开关），写在 bootstrap.yaml 里无效。
+spring:
+  cloud:
+    config:
+      override-none: false
+      override-system-properties: false
+  datasource:
+    url: jdbc:mysql://localhost:3306/am_pre?characterEncoding=UTF-8&useSSL=false&useUnicode=true&serverTimezone=UTC
+    username: am_pre
+  data:
+    redis:
+      host: <server-ip>
+      port: 6380
+      database: 0
+  rabbitmq:
+    host: <server-ip>
+    listener:
+      simple:
+        auto-startup: false
+      direct:
+        auto-startup: false

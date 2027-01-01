@@ -1,0 +1,502 @@
+{
+  "info": {
+    "name": "AM 平台授权管理系统 API",
+    "description": "AM 平台授权管理系统的完整 API 接口集合",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "认证授权模块",
+      "item": [
+        {
+          "name": "用户登录",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account\": \"admin\",\n  \"password\": \"<your-password>\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/validate-credentials",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "validate-credentials"]
+            },
+            "description": "验证用户账号密码，返回用户资料和 Token"
+          }
+        },
+        {
+          "name": "获取用户已授权平台列表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/platforms",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "platforms"]
+            },
+            "description": "获取当前登录用户已授权访问的平台列表"
+          }
+        },
+        {
+          "name": "获取用户在指定平台的菜单",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/platform/{{platformId}}/menus",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "platform", "{{platformId}}", "menus"]
+            },
+            "description": "获取用户在指定平台的可见菜单树（平台维度权限隔离）"
+          }
+        },
+        {
+          "name": "获取用户在指定平台的权限",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/platform/{{platformId}}/permissions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "platform", "{{platformId}}", "permissions"]
+            },
+            "description": "获取用户在指定平台的操作权限列表（平台维度权限隔离）"
+          }
+        }
+      ]
+    },
+    {
+      "name": "用户管理模块",
+      "item": [
+        {
+          "name": "创建用户",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": 1,\n  \"name\": \"张三\",\n  \"gender\": 1,\n  \"phone\": \"13800138000\",\n  \"email\": \"zhangsan@example.com\",\n  \"status\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            },
+            "description": "创建新用户（自动关联唯一账号）"
+          }
+        },
+        {
+          "name": "更新用户",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"李四\",\n  \"phone\": \"13900139000\",\n  \"email\": \"lisi@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "更新用户信息"
+          }
+        },
+        {
+          "name": "删除用户",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "逻辑删除用户"
+          }
+        },
+        {
+          "name": "获取用户资料",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "profile"]
+            },
+            "description": "获取当前登录用户的详细资料"
+          }
+        }
+      ]
+    },
+    {
+      "name": "角色管理模块",
+      "item": [
+        {
+          "name": "创建角色",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"MANAGER\",\n  \"name\": \"经理\",\n  \"dataScope\": 1,\n  \"memo\": \"部门经理角色\",\n  \"status\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": ["{{baseUrl}}"],
+              "path": ["roles"]
+            },
+            "description": "创建新角色"
+          }
+        },
+        {
+          "name": "为角色分配权限",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"permissionIds\": [1, 2, 3, 4, 5]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{roleId}}/permissions",
+              "host": ["{{baseUrl}}"],
+              "path": ["roles", "{{roleId}}", "permissions"]
+            },
+            "description": "批量为角色分配权限"
+          }
+        },
+        {
+          "name": "获取角色的权限列表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{roleId}}/permissions",
+              "host": ["{{baseUrl}}"],
+              "path": ["roles", "{{roleId}}", "permissions"]
+            },
+            "description": "获取指定角色的权限列表"
+          }
+        }
+      ]
+    },
+    {
+      "name": "菜单管理模块",
+      "item": [
+        {
+          "name": "获取菜单树",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/menus/tree",
+              "host": ["{{baseUrl}}"],
+              "path": ["menus", "tree"]
+            },
+            "description": "获取完整的菜单树形结构"
+          }
+        },
+        {
+          "name": "创建菜单",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pid\": 2,\n  \"type\": 1,\n  \"name\": \"角色管理\",\n  \"icon\": \"Role\",\n  \"path\": \"/system/role\",\n  \"component\": \"@/views/system/role/index.vue\",\n  \"sort\": 2,\n  \"status\": 1,\n  \"isCache\": 0,\n  \"isVisible\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/menus",
+              "host": ["{{baseUrl}}"],
+              "path": ["menus"]
+            },
+            "description": "创建新菜单"
+          }
+        }
+      ]
+    },
+    {
+      "name": "权限管理模块",
+      "item": [
+        {
+          "name": "创建权限",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": 2,\n  \"applyScope\": 3,\n  \"name\": \"用户导出\",\n  \"code\": \"user:export\",\n  \"menuId\": 3,\n  \"apiMethod\": \"GET\",\n  \"apiPath\": \"/users/export\",\n  \"status\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/permissions",
+              "host": ["{{baseUrl}}"],
+              "path": ["permissions"]
+            },
+            "description": "创建新权限"
+          }
+        },
+        {
+          "name": "分页查询权限列表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/permissions?pageIndex=1&pageSize=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["permissions"],
+              "query": [
+                {
+                  "key": "pageIndex",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "分页查询权限列表"
+          }
+        }
+      ]
+    },
+    {
+      "name": "平台管理模块",
+      "item": [
+        {
+          "name": "创建平台",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PLATFORM_A\",\n  \"name\": \"平台A\",\n  \"type\": 1,\n  \"status\": 1,\n  \"memo\": \"业务平台A\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/platforms",
+              "host": ["{{baseUrl}}"],
+              "path": ["platforms"]
+            },
+            "description": "创建新平台（自动生成 app_id 和 app_secret）"
+          }
+        },
+        {
+          "name": "为用户授权平台",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"platformId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/user-platforms/authorize",
+              "host": ["{{baseUrl}}"],
+              "path": ["user-platforms", "authorize"]
+            },
+            "description": "为用户授予指定平台的访问权限"
+          }
+        },
+        {
+          "name": "批量为用户授权平台",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"platformIds\": [1, 2, 3]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/user-platforms/batch-authorize",
+              "host": ["{{baseUrl}}"],
+              "path": ["user-platforms", "batch-authorize"]
+            },
+            "description": "批量为用户授予多个平台的访问权限"
+          }
+        },
+        {
+          "name": "将资源关联到平台",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"platformId\": 1,\n  \"objectId\": 3,\n  \"objectType\": 3,\n  \"status\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/platform-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["platform-associations"]
+            },
+            "description": "将菜单/权限/角色等资源关联到指定平台"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "platformId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "roleId",
+      "value": "1",
+      "type": "string"
+    }
+  ]
+}

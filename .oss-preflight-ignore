@@ -1,0 +1,20 @@
+# 开源自检例外基线
+# 格式：规则ID | 路径通配（留空=整条规则） | 理由
+# 每次运行后，已确认无风险的发现写在这里，下次自动标为 EXC 并跳过，避免反复讨论同一个点。
+
+# --- 已人工复核（2026-12-31）---
+# .env.example 是环境变量模板，仅含占位符与默认值；自检文档明确允许 .env.example 入库
+SEC-12 | .env.example | 环境变量模板，仅含占位符与默认值，无真实凭据
+# 官方 Maven Wrapper 脚本：HTTP 认证密码取自环境变量，不是明文口令
+SEC-07 | mvnw | 官方 Maven Wrapper 脚本中的变量引用（HTTP 认证密码来自环境变量），非明文口令
+# internal-token 是配置属性名（对接 sso / 内部接口的令牌键名），不是内部域名或内网地址
+SEC-14 | README.md | internal-token 是配置属性名，不是内部域名或内网地址
+SEC-14 | README.en.md | internal-token 是配置属性名，不是内部域名或内网地址
+SEC-14 | core/src/main/java/io/gitee/sandero/iam/api/controller/DashboardController.java | internal-token 是配置属性名，不是内部域名或内网地址
+SEC-14 | core/src/main/java/io/gitee/sandero/iam/api/controller/InternalDashboardController.java | internal-token 是配置属性名，不是内部域名或内网地址
+SEC-14 | core/src/main/java/io/gitee/sandero/iam/api/controller/InternalIamController.java | internal-token 是配置属性名，不是内部域名或内网地址
+SEC-14 | core/src/main/java/io/gitee/sandero/iam/api/controller/PlatformAuthController.java | internal-token 是配置属性名，不是内部域名或内网地址
+SEC-14 | core/src/main/java/io/gitee/sandero/iam/api/controller/SsoGuideProxyService.java | internal-token 是配置属性名，不是内部域名或内网地址
+SEC-14 | SECURITY.md | internal-token 是配置属性名，不是内部域名或内网地址
+# 自检报告存档：证据原文引用了上面已豁免的 internal-token 行，报告文件本身不构成新的泄漏
+SEC-14 | oss-preflight-reports/* | 自检报告存档，证据原文中的 internal-token 已在对应源码/文档项豁免

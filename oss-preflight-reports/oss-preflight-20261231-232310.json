@@ -1,0 +1,542 @@
+{
+  "tool": "oss-preflight",
+  "version": "1.1.2",
+  "generatedAt": "2026-12-31T23:23:10.7350077-08:00",
+  "project": "iam",
+  "branch": "master",
+  "head": "e2cd55c",
+  "summary": {
+    "FAIL": 0,
+    "WARN": 0,
+    "PASS": 42,
+    "SKIP": 4,
+    "EXC": 3
+  },
+  "results": [
+    {
+      "Id": "LIC-01",
+      "Group": "许可证",
+      "Title": "LICENSE 文件存在",
+      "Status": "PASS",
+      "Detail": "找到：LICENSE",
+      "Evidence": []
+    },
+    {
+      "Id": "LIC-02",
+      "Group": "许可证",
+      "Title": "许可证类型可识别",
+      "Status": "PASS",
+      "Detail": "识别为 MIT（来源 LICENSE）",
+      "Evidence": []
+    },
+    {
+      "Id": "LIC-03",
+      "Group": "许可证",
+      "Title": "包元数据声明 license",
+      "Status": "PASS",
+      "Detail": "pom.xml 声明：MIT License",
+      "Evidence": []
+    },
+    {
+      "Id": "LIC-04",
+      "Group": "许可证",
+      "Title": "声明的许可证与 LICENSE 文件一致",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "LIC-06",
+      "Group": "许可证",
+      "Title": "源文件许可证头覆盖率",
+      "Status": "PASS",
+      "Detail": "209/209 = 100%",
+      "Evidence": []
+    },
+    {
+      "Id": "SEC-01",
+      "Group": "敏感信息",
+      "Title": "硬编码私钥",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "SEC-02",
+      "Group": "敏感信息",
+      "Title": "AWS Access Key",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "SEC-03",
+      "Group": "敏感信息",
+      "Title": "GitHub Token",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "SEC-04",
+      "Group": "敏感信息",
+      "Title": "Slack Token",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "SEC-05",
+      "Group": "敏感信息",
+      "Title": "OpenAI 风格 sk- Key",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "SEC-06",
+      "Group": "敏感信息",
+      "Title": "Google API Key",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "SEC-07",
+      "Group": "敏感信息",
+      "Title": "明文口令/令牌赋值",
+      "Status": "EXC",
+      "Detail": "命中 1 处 [已豁免：官方 Maven Wrapper 脚本中的变量引用（HTTP 认证密码来自环境变量），非明文口令]",
+      "Evidence": [
+        {
+          "Path": "mvnw",
+          "Line": 219,
+          "Note": "password=\"***(25字符)"
+        }
+      ]
+    },
+    {
+      "Id": "SEC-08",
+      "Group": "敏感信息",
+      "Title": "带凭据的连接串",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "SEC-09",
+      "Group": "敏感信息",
+      "Title": "JWT 令牌",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "SEC-10",
+      "Group": "敏感信息",
+      "Title": "URL 内嵌基本认证",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "SEC-11",
+      "Group": "敏感信息",
+      "Title": "仓库内不含私钥/证书文件",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "SEC-12",
+      "Group": "敏感信息",
+      "Title": ".env 未被提交",
+      "Status": "EXC",
+      "Detail": "环境变量文件已进入版本库，通常含真实凭据。 [已豁免：环境变量模板，仅含占位符与默认值，无真实凭据]",
+      "Evidence": [
+        {
+          "Path": ".env.example",
+          "Line": 0,
+          "Note": ""
+        }
+      ]
+    },
+    {
+      "Id": "SEC-13",
+      "Group": "敏感信息",
+      "Title": "无本机绝对路径",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "SEC-14",
+      "Group": "敏感信息",
+      "Title": "无内网地址/内部域名",
+      "Status": "EXC",
+      "Detail": "发现 24 处内网 IP 或内部域名 [已豁免：internal-token 是配置属性名，不是内部域名或内网地址]",
+      "Evidence": [
+        {
+          "Path": "README.en.md",
+          "Line": 138,
+          "Note": "- Deploy together with `sso`: `iam.platform-auth.internal-token` must match the `sso-server` configuration."
+        },
+        {
+          "Path": "README.md",
+          "Line": 138,
+          "Note": "- 与 `sso` 配合部署：`iam.platform-auth.internal-token` 必须与 `sso-server` 配置保持一致。"
+        },
+        {
+          "Path": "SECURITY.md",
+          "Line": 22,
+          "Note": "- 部署时请替换默认占位配置：内部接口令牌（`iam.platform-auth.internal-token`、`iam.dashboard.internal-token`）、数据库口令与 Kisso RSA 密钥，并妥善保管。"
+        },
+        {
+          "Path": "core/src/main/java/io/gitee/sandero/iam/api/controller/DashboardController.java",
+          "Line": 48,
+          "Note": "@Value(\"${iam.dashboard.internal-token:change-me-internal-token}\")"
+        },
+        {
+          "Path": "core/src/main/java/io/gitee/sandero/iam/api/controller/InternalDashboardController.java",
+          "Line": 56,
+          "Note": "@Value(\"${iam.dashboard.internal-token:change-me-internal-token}\")"
+        },
+        {
+          "Path": "core/src/main/java/io/gitee/sandero/iam/api/controller/InternalIamController.java",
+          "Line": 60,
+          "Note": "@Value(\"${iam.platform-auth.internal-token:change-me-internal-token}\")"
+        },
+        {
+          "Path": "core/src/main/java/io/gitee/sandero/iam/api/controller/PlatformAuthController.java",
+          "Line": 37,
+          "Note": "@Value(\"${iam.platform-auth.internal-token:change-me-internal-token}\")"
+        },
+        {
+          "Path": "core/src/main/java/io/gitee/sandero/iam/api/controller/SsoGuideProxyService.java",
+          "Line": 39,
+          "Note": "@Value(\"${iam.platform-auth.internal-token:change-me-internal-token}\") String internalToken) {"
+        },
+        {
+          "Path": "oss-preflight-reports/oss-preflight-20261231-232259.json",
+          "Line": 182,
+          "Note": "\"Note\": \"- Deploy together with `sso`: `iam.platform-auth.internal-token` must match the `sso-server` configuration.\""
+        },
+        {
+          "Path": "oss-preflight-reports/oss-preflight-20261231-232259.json",
+          "Line": 187,
+          "Note": "\"Note\": \"- 与 `sso` 配合部署：`iam.platform-auth.internal-token` 必须与 `sso-server` 配置保持一致。\""
+        },
+        {
+          "Path": "oss-preflight-reports/oss-preflight-20261231-232259.json",
+          "Line": 192,
+          "Note": "\"Note\": \"- 部署时请替换默认占位配置：内部接口令牌（`iam.platform-auth.internal-token`、`iam.dashboard.internal-token`）、数据库口令与 Kisso RSA 密钥，并妥善保管。\""
+        },
+        {
+          "Path": "oss-preflight-reports/oss-preflight-20261231-232259.json",
+          "Line": 197,
+          "Note": "\"Note\": \"@Value(\\\"${iam.dashboard.internal-token:change-me-internal-token}\\\")\""
+        },
+        {
+          "Path": "oss-preflight-reports/oss-preflight-20261231-232259.json",
+          "Line": 202,
+          "Note": "\"Note\": \"@Value(\\\"${iam.dashboard.internal-token:change-me-internal-token}\\\")\""
+        },
+        {
+          "Path": "oss-preflight-reports/oss-preflight-20261231-232259.json",
+          "Line": 207,
+          "Note": "\"Note\": \"@Value(\\\"${iam.platform-auth.internal-token:change-me-internal-token}\\\")\""
+        },
+        {
+          "Path": "oss-preflight-reports/oss-preflight-20261231-232259.json",
+          "Line": 212,
+          "Note": "\"Note\": \"@Value(\\\"${iam.platform-auth.internal-token:change-me-internal-token}\\\")\""
+        },
+        {
+          "Path": "oss-preflight-reports/oss-preflight-20261231-232259.json",
+          "Line": 217,
+          "Note": "\"Note\": \"@Value(\\\"${iam.platform-auth.internal-token:change-me-internal-token}\\\") String internalToken) {\""
+        },
+        {
+          "Path": "oss-preflight-reports/oss-preflight-20261231-232259.md",
+          "Line": 35,
+          "Note": "- `README.en.md:138` — - Deploy together with `sso`: `iam.platform-auth.internal-token` must match the `sso-server` configuration."
+        },
+        {
+          "Path": "oss-preflight-reports/oss-preflight-20261231-232259.md",
+          "Line": 36,
+          "Note": "- `README.md:138` — - 与 `sso` 配合部署：`iam.platform-auth.internal-token` 必须与 `sso-server` 配置保持一致。"
+        },
+        {
+          "Path": "oss-preflight-reports/oss-preflight-20261231-232259.md",
+          "Line": 37,
+          "Note": "- `SECURITY.md:22` — - 部署时请替换默认占位配置：内部接口令牌（`iam.platform-auth.internal-token`、`iam.dashboard.internal-token`）、数据库口令与 Kisso RSA 密钥，并妥善保管。"
+        },
+        {
+          "Path": "oss-preflight-reports/oss-preflight-20261231-232259.md",
+          "Line": 38,
+          "Note": "- `core/src/main/java/io/gitee/sandero/iam/api/controller/DashboardController.java:48` — @Value(\"${iam.dashboard.internal-token:change-me-internal-token}\")"
+        },
+        {
+          "Path": "oss-preflight-reports/oss-preflight-20261231-232259.md",
+          "Line": 39,
+          "Note": "- `core/src/main/java/io/gitee/sandero/iam/api/controller/InternalDashboardController.java:56` — @Value(\"${iam.dashboard.internal-token:change-me-internal-token}\")"
+        },
+        {
+          "Path": "oss-preflight-reports/oss-preflight-20261231-232259.md",
+          "Line": 40,
+          "Note": "- `core/src/main/java/io/gitee/sandero/iam/api/controller/InternalIamController.java:60` — @Value(\"${iam.platform-auth.internal-token:change-me-internal-token}\")"
+        },
+        {
+          "Path": "oss-preflight-reports/oss-preflight-20261231-232259.md",
+          "Line": 41,
+          "Note": "- `core/src/main/java/io/gitee/sandero/iam/api/controller/PlatformAuthController.java:37` — @Value(\"${iam.platform-auth.internal-token:change-me-internal-token}\")"
+        },
+        {
+          "Path": "oss-preflight-reports/oss-preflight-20261231-232259.md",
+          "Line": 42,
+          "Note": "- `core/src/main/java/io/gitee/sandero/iam/api/controller/SsoGuideProxyService.java:39` — @Value(\"${iam.platform-auth.internal-token:change-me-internal-token}\") String internalToken) {"
+        }
+      ]
+    },
+    {
+      "Id": "SEC-15",
+      "Group": "敏感信息",
+      "Title": "内部专有名词未外泄",
+      "Status": "PASS",
+      "Detail": "词表 10 条，无命中",
+      "Evidence": []
+    },
+    {
+      "Id": "SEC-16",
+      "Group": "敏感信息",
+      "Title": "个人邮箱/内部域名邮箱",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "SEC-17",
+      "Group": "敏感信息",
+      "Title": "Git 历史中无凭据",
+      "Status": "PASS",
+      "Detail": "已扫描 全部提交",
+      "Evidence": []
+    },
+    {
+      "Id": "REP-01",
+      "Group": "仓库卫生",
+      "Title": ".gitignore 存在",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "REP-02",
+      "Group": "仓库卫生",
+      "Title": ".gitignore 覆盖常见产物",
+      "Status": "PASS",
+      "Detail": "技术栈：java",
+      "Evidence": []
+    },
+    {
+      "Id": "REP-03",
+      "Group": "仓库卫生",
+      "Title": "未提交依赖/产物目录",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "REP-04",
+      "Group": "仓库卫生",
+      "Title": "大文件控制",
+      "Status": "PASS",
+      "Detail": "仓库合计 1 MB，无超过 2 MB 的跟踪文件",
+      "Evidence": []
+    },
+    {
+      "Id": "REP-05",
+      "Group": "仓库卫生",
+      "Title": "未提交二进制/归档",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "REP-06",
+      "Group": "仓库卫生",
+      "Title": "无文件名大小写冲突",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "REP-07",
+      "Group": "仓库卫生",
+      "Title": "无内部残留文档",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "DOC-01",
+      "Group": "文档与社区",
+      "Title": "README 存在",
+      "Status": "PASS",
+      "Detail": "README.md，5896 字符",
+      "Evidence": []
+    },
+    {
+      "Id": "DOC-02",
+      "Group": "文档与社区",
+      "Title": "README 关键段落齐全",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "DOC-03",
+      "Group": "文档与社区",
+      "Title": "CONTRIBUTING 存在",
+      "Status": "PASS",
+      "Detail": "CONTRIBUTING.md",
+      "Evidence": []
+    },
+    {
+      "Id": "DOC-04",
+      "Group": "文档与社区",
+      "Title": "CODE_OF_CONDUCT 存在",
+      "Status": "PASS",
+      "Detail": "CODE_OF_CONDUCT.md",
+      "Evidence": []
+    },
+    {
+      "Id": "DOC-05",
+      "Group": "文档与社区",
+      "Title": "SECURITY.md 存在",
+      "Status": "PASS",
+      "Detail": "SECURITY.md",
+      "Evidence": []
+    },
+    {
+      "Id": "DOC-06",
+      "Group": "文档与社区",
+      "Title": "CHANGELOG 存在",
+      "Status": "PASS",
+      "Detail": "CHANGELOG.md",
+      "Evidence": []
+    },
+    {
+      "Id": "DOC-07",
+      "Group": "文档与社区",
+      "Title": "issue 模板 存在",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "DOC-08",
+      "Group": "文档与社区",
+      "Title": "PR 模板 存在",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "DOC-09",
+      "Group": "文档与社区",
+      "Title": "CI 配置存在",
+      "Status": "PASS",
+      "Detail": "1 个流水线文件",
+      "Evidence": []
+    },
+    {
+      "Id": "DEP-01",
+      "Group": "依赖与供应链",
+      "Title": "依赖锁定",
+      "Status": "PASS",
+      "Detail": "Maven 在 pom.xml 中固定依赖版本（无锁文件惯例）",
+      "Evidence": []
+    },
+    {
+      "Id": "DEP-02",
+      "Group": "依赖与供应链",
+      "Title": "无内部依赖源",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "DEP-03",
+      "Group": "依赖与供应链",
+      "Title": "无传染性许可证依赖",
+      "Status": "PASS",
+      "Detail": "未在清单中直接发现 GPL/AGPL 声明（建议再用 scancode / ORT 复核传递依赖）",
+      "Evidence": []
+    },
+    {
+      "Id": "DEP-04",
+      "Group": "依赖与供应链",
+      "Title": "gitleaks 深度密钥扫描",
+      "Status": "SKIP",
+      "Detail": "未安装 gitleaks，跳过该项（可选强化项）。",
+      "Evidence": []
+    },
+    {
+      "Id": "DEP-05",
+      "Group": "依赖与供应链",
+      "Title": "scancode 许可证/版权扫描",
+      "Status": "SKIP",
+      "Detail": "未安装 scancode，跳过该项（可选强化项）。",
+      "Evidence": []
+    },
+    {
+      "Id": "DEP-06",
+      "Group": "依赖与供应链",
+      "Title": "osv-scanner 依赖漏洞扫描",
+      "Status": "SKIP",
+      "Detail": "未安装 osv-scanner，跳过该项（可选强化项）。",
+      "Evidence": []
+    },
+    {
+      "Id": "DEP-07",
+      "Group": "依赖与供应链",
+      "Title": "reuse 许可证头合规",
+      "Status": "SKIP",
+      "Detail": "未安装 reuse，跳过该项（可选强化项）。",
+      "Evidence": []
+    },
+    {
+      "Id": "MET-01",
+      "Group": "元数据与可复现",
+      "Title": "包元数据完整",
+      "Status": "PASS",
+      "Detail": "pom.xml",
+      "Evidence": []
+    },
+    {
+      "Id": "MET-02",
+      "Group": "元数据与可复现",
+      "Title": "仓库地址与 remote 一致",
+      "Status": "PASS",
+      "Detail": "",
+      "Evidence": []
+    },
+    {
+      "Id": "MET-05",
+      "Group": "元数据与可复现",
+      "Title": "origin 指向公开地址",
+      "Status": "PASS",
+      "Detail": "https://github.com/sander-i/iam.git",
+      "Evidence": []
+    },
+    {
+      "Id": "MET-03",
+      "Group": "元数据与可复现",
+      "Title": "测试代码存在",
+      "Status": "PASS",
+      "Detail": "10 个测试文件",
+      "Evidence": []
+    }
+  ]
+}
