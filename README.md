@@ -108,22 +108,25 @@ iam/
 
 ## 前置依赖（首次构建前）
 
-本项目依赖两个尚未发布到 Maven Central 的自有构件；首次构建前需先从公开源码把它们安装到本地 Maven 仓库（只需一次）：
+环境要求：JDK 17、Maven 3.9+。
+
+`io.gitee.sander-o:{tools,bedrock,fortify}:2.1.0` 与 `io.gitee.sandero:sso-client:1.0.0` 尚未发布到 Maven Central，首次构建前需先从公开源码把它们安装到本地 Maven 仓库（只需一次）：
 
 ```bash
-# 1) io.gitee.sander-o:tools:2.0.0（提供 bedrock / fortify 等基础库与 BOM）
-git clone https://github.com/sander-i/tools.git
-cd tools && git checkout ea0c60f && mvn -B -DskipTests -Dgpg.skip=true install && cd ..
+# 1) tools 2.1.0（对应 github.com/sander-i/tools 的 v2.1.0 标签）
+git clone --depth 1 --branch v2.1.0 https://github.com/sander-i/tools.git
+mvn -B -f tools/pom.xml -DskipTests -Dgpg.skip=true install
 
-# 2) io.gitee.sandero:sso-client:1.0.0（来自 sso 仓库，需先完成上一步）
-git clone https://github.com/sander-i/sso.git
-cd sso && mvn -B -DskipTests -pl sso-client -am install && cd ..
+# 2) sso-client 1.0.0（来自 github.com/sander-i/sso，需先完成上一步）
+git clone --depth 1 https://github.com/sander-i/sso.git
+mvn -B -f sso/pom.xml -pl sso-client -am -DskipTests install
+
+# 3) 回到 iam 仓库构建
+mvn -B -DskipTests package
 ```
 
-完成后即可按下方步骤编译、测试与打包（`mvn -B -DskipTests package` 等）；除上述两个本地安装的构件外，其余依赖均来自 Maven Central。
-
-> `sander-i/tools` 的 `ea0c60f` 即 2.0.0 版本源码（该仓库当前只打了 `v2.1.0` 标签）；`-Dgpg.skip=true` 用于跳过发布签名。
-> 这两个构件发布到 Maven Central 后，本节步骤即可省略。
+完成后即可按下方步骤本地运行、测试与打包；除上述两个本地安装的构件外，其余依赖均来自 Maven Central。
+`.github/workflows/ci.yml` 会在 Maven Central 尚查不到这两个构件时自动执行同样的源码安装，因此推送后可直接在 GitHub Actions 上验证构建。
 
 ## 本地开发
 
@@ -133,9 +136,9 @@ mysql -u root -p -e "CREATE DATABASE iam CHARACTER SET utf8mb4 COLLATE utf8mb4_g
 mysql -u root -p iam < db/schema.sql
 mysql -u root -p iam < db/init-data.sql
 
-# 启动（端口 8080）
-./mvnw spring-boot:run
-# 或：java -jar core/target/iam-core.jar
+# 打包并启动（端口 8080）
+mvn -B -DskipTests package
+java -jar core/target/iam-core-0.0.1-d01.jar
 ```
 
 > 默认数据源 `jdbc:mysql://localhost:3306/iam`（账号/密码见 `application.yml`）；kisso 使用 RS512 + RSA 密钥（`/kisso/security/rsa/`），首次运行需准备 jks/cert。

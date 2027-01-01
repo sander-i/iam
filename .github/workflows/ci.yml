@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build & test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      # 依赖 io.gitee.sander-o:{tools,bedrock,fortify}:2.1.0 对应 github.com/sander-i/tools 的 v2.1.0。
+      # 已发布到 Maven Central 后本步骤会自动跳过；未发布前从对应 tag 源码临时安装，保证 CI 可验证构建。
+      - name: Install sander-o tools (fallback until published to Maven Central)
+        run: |
+          if ! curl -fsI https://repo1.maven.org/maven2/io/gitee/sander-o/tools/2.1.0/tools-2.1.0.pom >/dev/null; then
+            git clone --depth 1 --branch v2.1.0 https://github.com/sander-i/tools.git "$RUNNER_TEMP/sander-tools"
+            mvn -B -f "$RUNNER_TEMP/sander-tools/pom.xml" -DskipTests -Dgpg.skip=true install
+          fi
+
+      # 依赖 io.gitee.sandero:sso-client:1.0.0（公开仓库 github.com/sander-i/sso）。
+      # 已发布到 Maven Central 后本步骤会自动跳过。
+      - name: Install sso-client (fallback until published to Maven Central)
+        run: |
+          if ! curl -fsI https://repo1.maven.org/maven2/io/gitee/sandero/sso-client/1.0.0/sso-client-1.0.0.pom >/dev/null; then
+            git clone --depth 1 https://github.com/sander-i/sso.git "$RUNNER_TEMP/sso"
+            mvn -B -f "$RUNNER_TEMP/sso/pom.xml" -pl sso-client -am -DskipTests install
+          fi
+
+      - name: Build
+        run: mvn -B -DskipTests package
+
+      # AmCoreApplicationTests 是 @SpringBootTest 上下文加载测试，需要本机 Redis(6379)/MySQL，CI 中排除；其余单元测试全部执行。
+      - name: Test
+        run: mvn -B test -Dtest='!AmCoreApplicationTests' -Dsurefire.failIfNoSpecifiedTests=false

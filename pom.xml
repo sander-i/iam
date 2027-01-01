@@ -65,7 +65,8 @@
         <mybatis-spring-boot-starter.version>2.2.2</mybatis-spring-boot-starter.version>
         <mybatis-service.version>1.2.2</mybatis-service.version>
         <baomidou.kisso.version>3.9.1</baomidou.kisso.version>
-        <tools.version>2.0.0</tools.version>
+        <!-- 对应 github.com/sander-i/tools 的 v2.1.0（2.0.0 未打 tag）；依赖 io.gitee.sander-o:{tools,bedrock,fortify}:2.1.0 -->
+        <tools.version>2.1.0</tools.version>
         <fastjson.version>1.2.83</fastjson.version>
         <sso.version>1.0.0</sso.version>
     </properties>

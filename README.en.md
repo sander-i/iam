@@ -108,22 +108,25 @@ iam/
 
 ## Prerequisites (first build only)
 
-This project depends on two artifacts of the author's own libraries that are not yet published to Maven Central. Install both into your local Maven repository from their public sources once before the first build:
+Requirements: JDK 17 and Maven 3.9+.
+
+`io.gitee.sander-o:{tools,bedrock,fortify}:2.1.0` and `io.gitee.sandero:sso-client:1.0.0` are not yet published to Maven Central. Install both from their public sources into your local Maven repository once before the first build:
 
 ```bash
-# 1) io.gitee.sander-o:tools:2.0.0 (BOM plus bedrock / fortify and other base libraries)
-git clone https://github.com/sander-i/tools.git
-cd tools && git checkout ea0c60f && mvn -B -DskipTests -Dgpg.skip=true install && cd ..
+# 1) tools 2.1.0 (matches tag v2.1.0 of github.com/sander-i/tools)
+git clone --depth 1 --branch v2.1.0 https://github.com/sander-i/tools.git
+mvn -B -f tools/pom.xml -DskipTests -Dgpg.skip=true install
 
-# 2) io.gitee.sandero:sso-client:1.0.0 (from the sso repository; requires step 1)
-git clone https://github.com/sander-i/sso.git
-cd sso && mvn -B -DskipTests -pl sso-client -am install && cd ..
+# 2) sso-client 1.0.0 (from github.com/sander-i/sso; requires step 1)
+git clone --depth 1 https://github.com/sander-i/sso.git
+mvn -B -f sso/pom.xml -pl sso-client -am -DskipTests install
+
+# 3) build iam back in this repository
+mvn -B -DskipTests package
 ```
 
-After that, compile, test and package as usual (`mvn -B -DskipTests package`); every other dependency comes from Maven Central.
-
-> Commit `ea0c60f` in `sander-i/tools` is the 2.0.0 source (the repository currently only has a `v2.1.0` tag); `-Dgpg.skip=true` skips the release-signing step.
-> Once these two artifacts are published to Maven Central, this section can be dropped.
+You can then run, test and package as described below; every other dependency comes from Maven Central.
+`.github/workflows/ci.yml` performs the same source installation automatically while the artifacts are missing from Maven Central, so the build is verifiable on GitHub Actions right after pushing.
 
 ## Local Development
 
@@ -133,9 +136,9 @@ mysql -u root -p -e "CREATE DATABASE iam CHARACTER SET utf8mb4 COLLATE utf8mb4_g
 mysql -u root -p iam < db/schema.sql
 mysql -u root -p iam < db/init-data.sql
 
-# Start (port 8080)
-./mvnw spring-boot:run
-# or: java -jar core/target/iam-core.jar
+# Package and start (port 8080)
+mvn -B -DskipTests package
+java -jar core/target/iam-core-0.0.1-d01.jar
 ```
 
 > Default datasource `jdbc:mysql://localhost:3306/iam` (credentials in `application.yml`); kisso uses RS512 + RSA keys (`/kisso/security/rsa/`) — prepare the jks/cert on first run.
